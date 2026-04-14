@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>树莓派版卡牌分类机购买清单</title>
+  <style>
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      margin: 36px;
+      color: #1f2937;
+      line-height: 1.6;
+    }
+
+    h1, h2 {
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 28px;
+      border-bottom: 2px solid #d1d5db;
+      padding-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin-top: 28px;
+    }
+
+    p {
+      margin: 8px 0;
+    }
+
+    .note {
+      background: #f3f4f6;
+      border-left: 4px solid #6b7280;
+      padding: 12px 14px;
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f9fafb;
+    }
+
+    ul, ol {
+      margin-top: 8px;
+    }
+
+    .small {
+      color: #4b5563;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <h1>树莓派版卡牌分类机购买清单</h1>
+
+  <p>目标版本：第一版原型机，支持 80-100 张裸卡、4 个槽位、按卡号优先分类。</p>
+
+  <div class="note">
+    建议采购策略：先按“能做出原型”的标准购买，不先追求外观和大容量，优先保证能进卡、能拍照、能识别、能分槽。
+  </div>
+
+  <h2>核心购买清单</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>类别</th>
+        <th>建议型号</th>
+        <th>数量</th>
+        <th>参考价</th>
+        <th>备注</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>树莓派主板</td>
+        <td>Raspberry Pi 4B 4GB 或 Raspberry Pi 5 4GB</td>
+        <td>1</td>
+        <td>300-500 元</td>
+        <td>第一版够用</td>
+      </tr>
+      <tr>
+        <td>树莓派电源</td>
+        <td>官方电源</td>
+        <td>1</td>
+        <td>30-80 元</td>
+        <td>按 Pi 4 或 Pi 5 规格购买</td>
+      </tr>
+      <tr>
+        <td>存储卡</td>
+        <td>32GB 或 64GB MicroSD，A1/A2</td>
+        <td>1</td>
+        <td>25-60 元</td>
+        <td>系统和程序都够用</td>
+      </tr>
+      <tr>
+        <td>摄像头</td>
+        <td>USB 1080p 自动对焦摄像头，或 Raspberry Pi Camera Module 3</td>
+        <td>1</td>
+        <td>60-200 元</td>
+        <td>自动对焦更适合识别卡号</td>
+      </tr>
+      <tr>
+        <td>大扭矩舵机</td>
+        <td>MG996R</td>
+        <td>2</td>
+        <td>20-35 元/个</td>
+        <td>一个进卡，一个分卡</td>
+      </tr>
+      <tr>
+        <td>小型舵机</td>
+        <td>SG90</td>
+        <td>1</td>
+        <td>8-15 元</td>
+        <td>做闸门或辅助挡板</td>
+      </tr>
+      <tr>
+        <td>舵机驱动板</td>
+        <td>PCA9685</td>
+        <td>1</td>
+        <td>15-30 元</td>
+        <td>不建议多个舵机直接挂树莓派 GPIO</td>
+      </tr>
+      <tr>
+        <td>舵机电源</td>
+        <td>5V 5A 开关电源</td>
+        <td>1</td>
+        <td>30-60 元</td>
+        <td>舵机独立供电</td>
+      </tr>
+      <tr>
+        <td>补光灯</td>
+        <td>白光 LED 灯条或小环灯</td>
+        <td>1</td>
+        <td>10-30 元</td>
+        <td>会直接影响 OCR 成功率</td>
+      </tr>
+      <tr>
+        <td>接线材料</td>
+        <td>杜邦线、公母线、排线套装</td>
+        <td>1 套</td>
+        <td>10-25 元</td>
+        <td>调试和安装必备</td>
+      </tr>
+      <tr>
+        <td>固定材料</td>
+        <td>螺丝、螺母、铜柱、扎带、热熔胶</td>
+        <td>1 套</td>
+        <td>15-30 元</td>
+        <td>机械装配和走线固定</td>
+      </tr>
+      <tr>
+        <td>结构材料</td>
+        <td>3mm 亚克力板、PVC 板或木板</td>
+        <td>1 批</td>
+        <td>30-80 元</td>
+        <td>做进卡仓、拍照位和收卡槽</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>建议一起买</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>类别</th>
+        <th>建议型号</th>
+        <th>数量</th>
+        <th>参考价</th>
+        <th>备注</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>红外传感器</td>
+        <td>红外对射或槽型光耦</td>
+        <td>1-2</td>
+        <td>10-25 元</td>
+        <td>检测是否下卡、是否到位</td>
+      </tr>
+      <tr>
+        <td>面包板</td>
+        <td>大号面包板</td>
+        <td>1</td>
+        <td>10-20 元</td>
+        <td>初期调试更方便</td>
+      </tr>
+      <tr>
+        <td>万用表</td>
+        <td>基础数字万用表</td>
+        <td>1</td>
+        <td>20-50 元</td>
+        <td>查电压和接线故障</td>
+      </tr>
+      <tr>
+        <td>舵机延长线</td>
+        <td>三线舵机延长线</td>
+        <td>2-3</td>
+        <td>5-15 元</td>
+        <td>机械布局更灵活</td>
+      </tr>
+      <tr>
+        <td>弹簧或配重件</td>
+        <td>小压簧、滑块配重</td>
+        <td>1 批</td>
+        <td>10-20 元</td>
+        <td>进卡仓压卡更稳定</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>最小可开工组合</h2>
+  <ol>
+    <li>树莓派 4B/5</li>
+    <li>树莓派电源</li>
+    <li>32GB MicroSD</li>
+    <li>USB 自动对焦摄像头</li>
+    <li>MG996R x2</li>
+    <li>SG90 x1</li>
+    <li>PCA9685</li>
+    <li>5V 5A 舵机电源</li>
+    <li>杜邦线套装</li>
+    <li>亚克力板或木板</li>
+  </ol>
+
+  <h2>预算估算</h2>
+  <p>首版比较现实的采购区间：</p>
+  <p><strong>600 到 1000 元</strong></p>
+  <p>如果你已经有树莓派和摄像头，新增采购通常只要：</p>
+  <p><strong>150 到 350 元</strong></p>
+
+  <h2>下单搜索词</h2>
+  <ul>
+    <li>Raspberry Pi 4B 4GB</li>
+    <li>Raspberry Pi 5 4GB</li>
+    <li>树莓派官方电源</li>
+    <li>32G TF卡 A1</li>
+    <li>USB 1080P 自动对焦摄像头</li>
+    <li>Raspberry Pi Camera Module 3</li>
+    <li>MG996R 金属齿舵机</li>
+    <li>SG90 舵机</li>
+    <li>PCA9685 舵机驱动板</li>
+    <li>5V 5A 开关电源</li>
+  </ul>
+
+  <h2>购买提醒</h2>
+  <ul>
+    <li>舵机电源不要买太小，建议直接 5V 5A。</li>
+    <li>摄像头尽量买自动对焦，不然拍卡号容易糊。</li>
+    <li>多舵机优先配 PCA9685，不建议直接压树莓派 GPIO。</li>
+    <li>第一版结构材料优先选便宜、好改的材料。</li>
+    <li>如果买 Raspberry Pi 5，注意电源和散热规格。</li>
+  </ul>
+
+  <p class="small">生成时间：2026年4月7日</p>
+</body>
+</html>

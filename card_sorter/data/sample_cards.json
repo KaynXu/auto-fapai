@@ -1,0 +1,6 @@
+[
+    {"code": "DUEA-JP001", "name": "闪光の騎士", "name_jp": "闪光の騎士", "name_en": "Flash Knight", "card_type": "monster", "rarity": "N", "set_name": "DUEA", "category": "normal"},
+    {"code": "DUEA-JP002", "name": "暗黒の魔術師", "name_jp": "暗黒の魔術師", "name_en": "Dark Magician", "card_type": "monster", "rarity": "UR", "set_name": "DUEA", "category": "valuable"},
+    {"code": "LOB-001", "name": "青眼の白龍", "name_jp": "青眼の白龍", "name_en": "Blue-Eyes White Dragon", "card_type": "monster", "rarity": "UR", "set_name": "LOB", "category": "valuable"},
+    {"code": "SDK-001", "name": "青眼の白龍", "name_jp": "青眼の白龍", "name_en": "Blue-Eyes White Dragon", "card_type": "monster", "rarity": "UR", "set_name": "SDK", "category": "valuable"}
+]

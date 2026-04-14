@@ -1,0 +1,8 @@
+opencv-python>=4.8.0
+pytesseract>=0.3.10
+numpy>=1.24.0
+pyserial>=3.5
+
+# 树莓派专用（仅在树莓派上安装）
+# RPi.GPIO>=0.7.1
+# pigpio>=1.78

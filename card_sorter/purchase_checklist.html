@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>卡牌分类机采购清单</title>
+  <style>
+    :root {
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --accent: #2f6b4f;
+      --accent-soft: #dceee4;
+      --warn: #b45309;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(47, 107, 79, 0.12), transparent 28%),
+        linear-gradient(180deg, #f8fbf8 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .page {
+      width: min(1100px, calc(100% - 32px));
+      margin: 32px auto 48px;
+    }
+
+    .hero,
+    .panel,
+    .category {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(209, 213, 219, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 16px 40px rgba(31, 41, 55, 0.07);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero {
+      padding: 28px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.1;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 20px;
+      position: sticky;
+      top: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 2px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .progress-shell {
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      height: 12px;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #2f6b4f, #57a17a);
+      transition: width 0.25s ease;
+    }
+
+    .progress-text,
+    .hint,
+    .item-meta,
+    .search-link {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 12px;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.active,
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .summary-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+    }
+
+    .summary-list li {
+      margin: 6px 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .category {
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .category-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .category-head h3 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .category-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .item-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fbfcfb;
+      padding: 14px;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .item:hover {
+      border-color: #9cc5ae;
+      transform: translateY(-1px);
+    }
+
+    .item.done {
+      background: var(--accent-soft);
+      border-color: #9ac7af;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 3px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-title {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .item-title strong {
+      font-size: 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #eef2ff;
+      color: #334155;
+    }
+
+    .badge.required {
+      background: #e7f4ec;
+      color: #1f5138;
+    }
+
+    .badge.optional {
+      background: #fff7ed;
+      color: var(--warn);
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .item-note {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .search-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .search-link:hover {
+      text-decoration: underline;
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 920px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <h1>卡牌分类机采购清单</h1>
+      <p>这是给树莓派版本原型机准备的本地采购网页。买到一项就打一个勾，状态会自动保存在当前浏览器里，下次打开还能继续接着用。</p>
+    </section>
+
+    <div class="grid">
+      <aside class="panel">
+        <h2>采购进度</h2>
+        <div class="stats">
+          <div class="stat">
+            <strong id="checked-count">0</strong>
+            <span>已购买</span>
+          </div>
+          <div class="stat">
+            <strong id="total-count">0</strong>
+            <span>总项目数</span>
+          </div>
+          <div class="stat">
+            <strong id="required-count">0</strong>
+            <span>必买项</span>
+          </div>
+          <div class="stat">
+            <strong id="optional-count">0</strong>
+            <span>推荐项</span>
+          </div>
+        </div>
+
+        <div class="progress-shell">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="progress-text" id="progress-text">0%</div>
+
+        <div class="toolbar">
+          <button type="button" class="active" data-filter="all">全部</button>
+          <button type="button" data-filter="pending">未购买</button>
+          <button type="button" data-filter="done">已购买</button>
+        </div>
+
+        <div class="toolbar">
+          <button type="button" class="primary" id="check-required">一键勾选必买项</button>
+          <button type="button" id="reset-all">清空全部勾选</button>
+        </div>
+
+        <ul class="summary-list">
+          <li>建议先买“核心购买清单”，优先做出第一版原型。</li>
+          <li>舵机电源和树莓派电源分开准备，不要混用。</li>
+          <li>摄像头尽量选自动对焦，不然后面 OCR 会更难调。</li>
+        </ul>
+        <p class="footer-note">提示：清单状态使用浏览器本地存储保存。如果你换设备或清理浏览器数据，勾选记录不会自动同步。</p>
+      </aside>
+
+      <main id="checklist-root"></main>
+    </div>
+  </div>
+
+  <script>
+    const storageKey = "card-sorter-purchase-checklist-v1";
+
+    const categories = [
+      {
+        title: "核心购买清单",
+        description: "第一版原型机开工必须先准备好的项目。",
+        items: [
+          {
+            id: "pi-board",
+            name: "树莓派主板",
+            model: "Raspberry Pi 4B 4GB 或 Raspberry Pi 5 4GB",
+            quantity: "1",
+            price: "300-500 元",
+            note: "第一版够用，优先买现货。",
+            required: true,
+            keyword: "Raspberry Pi 4B 4GB"
+          },
+          {
+            id: "pi-power",
+            name: "树莓派电源",
+            model: "官方电源",
+            quantity: "1",
+            price: "30-80 元",
+            note: "按 Pi 4 或 Pi 5 的规格买对应电源。",
+            required: true,
+            keyword: "树莓派官方电源"
+          },
+          {
+            id: "sd-card",
+            name: "存储卡",
+            model: "32GB 或 64GB MicroSD，A1/A2",
+            quantity: "1",
+            price: "25-60 元",
+            note: "安装系统和程序用，容量不用太大。",
+            required: true,
+            keyword: "32G TF卡 A1"
+          },
+          {
+            id: "camera",
+            name: "摄像头",
+            model: "USB 1080p 自动对焦摄像头 或 Camera Module 3",
+            quantity: "1",
+            price: "60-200 元",
+            note: "自动对焦更适合识别卡号。",
+            required: true,
+            keyword: "USB 1080P 自动对焦摄像头"
+          },
+          {
+            id: "mg996r-feed",
+            name: "进卡舵机",
+            model: "MG996R",
+            quantity: "1",
+            price: "20-35 元",
+            note: "负责把最底下一张卡推出去。",
+            required: true,
+            keyword: "MG996R 金属齿舵机"
+          },
+          {
+            id: "mg996r-sort",
+            name: "分卡舵机",
+            model: "MG996R",
+            quantity: "1",
+            price: "20-35 元",
+            note: "负责切换导流方向。",
+            required: true,
+            keyword: "MG996R 金属齿舵机"
+          },
+          {
+            id: "sg90-gate",
+            name: "辅助舵机",
+            model: "SG90",
+            quantity: "1",
+            price: "8-15 元",
+            note: "可做闸门或小挡板。",
+            required: true,
+            keyword: "SG90 舵机"
+          },
+          {
+            id: "pca9685",
+            name: "舵机驱动板",
+            model: "PCA9685",
+            quantity: "1",
+            price: "15-30 元",
+            note: "多个舵机建议走驱动板，不直接压树莓派 GPIO。",
+            required: true,
+            keyword: "PCA9685 舵机驱动板"
+          },
+          {
+            id: "servo-power",
+            name: "舵机电源",
+            model: "5V 5A 开关电源",
+            quantity: "1",
+            price: "30-60 元",
+            note: "舵机独立供电，不要用树莓派 5V 顶。",
+            required: true,
+            keyword: "5V 5A 开关电源"
+          },
+          {
+            id: "light",
+            name: "补光灯",
+            model: "白光 LED 灯条或小环灯",
+            quantity: "1",
+            price: "10-30 元",
+            note: "会直接影响 OCR 成功率。",
+            required: true,
+            keyword: "LED 白光补光灯"
+          },
+          {
+            id: "wires",
+            name: "接线材料",
+            model: "杜邦线、公母线、排线套装",
+            quantity: "1 套",
+            price: "10-25 元",
+            note: "调试和安装都用得到。",
+            required: true,
+            keyword: "杜邦线 公母套装"
+          },
+          {
+            id: "frame-material",
+            name: "结构材料",
+            model: "3mm 亚克力板、PVC 板或木板",
+            quantity: "1 批",
+            price: "30-80 元",
+            note: "做进卡仓、拍照位和收卡槽。",
+            required: true,
+            keyword: "3mm 亚克力板"
+          },
+          {
+            id: "hardware-pack",
+            name: "固定材料",
+            model: "螺丝、螺母、铜柱、扎带、热熔胶",
+            quantity: "1 套",
+            price: "15-30 元",
+            note: "小材料很容易缺，建议一次买全。",
+            required: true,
+            keyword: "电子螺丝 铜柱 套装"
+          }
+        ]
+      },
+      {
+        title: "建议一起买",
+        description: "不是必须，但会明显降低你后面调试的难度。",
+        items: [
+          {
+            id: "sensor",
+            name: "红外传感器",
+            model: "红外对射或槽型光耦",
+            quantity: "1-2",
+            price: "10-25 元",
+            note: "检测是否下卡、是否到位。",
+            required: false,
+            keyword: "槽型光耦 传感器"
+          },
+          {
+            id: "breadboard",
+            name: "面包板",
+            model: "大号面包板",
+            quantity: "1",
+            price: "10-20 元",
+            note: "初期接线改动大，面包板更方便。",
+            required: false,
+            keyword: "大号面包板"
+          },
+          {
+            id: "multimeter",
+            name: "万用表",
+            model: "基础数字万用表",
+            quantity: "1",
+            price: "20-50 元",
+            note: "查供电和接线故障时很有用。",
+            required: false,
+            keyword: "数字万用表"
+          },
+          {
+            id: "servo-extensions",
+            name: "舵机延长线",
+            model: "三线舵机延长线",
+            quantity: "2-3",
+            price: "5-15 元",
+            note: "布局变化时不用重做整套线。",
+            required: false,
+            keyword: "舵机延长线"
+          },
+          {
+            id: "spring-weight",
+            name: "弹簧或配重件",
+            model: "小压簧、滑块配重",
+            quantity: "1 批",
+            price: "10-20 元",
+            note: "帮助进卡仓压卡更稳定。",
+            required: false,
+            keyword: "压簧 配重块"
+          }
+        ]
+      }
+    ];
+
+    const root = document.getElementById("checklist-root");
+    const checkedCountNode = document.getElementById("checked-count");
+    const totalCountNode = document.getElementById("total-count");
+    const requiredCountNode = document.getElementById("required-count");
+    const optionalCountNode = document.getElementById("optional-count");
+    const progressBar = document.getElementById("progress-bar");
+    const progressText = document.getElementById("progress-text");
+    const filterButtons = Array.from(document.querySelectorAll("[data-filter]"));
+    const checkRequiredButton = document.getElementById("check-required");
+    const resetAllButton = document.getElementById("reset-all");
+
+    let filterMode = "all";
+    let state = loadState();
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function buildSearchLink(keyword) {
+      const query = encodeURIComponent(keyword);
+      return "https://s.taobao.com/search?q=" + query;
+    }
+
+    function render() {
+      root.innerHTML = "";
+
+      categories.forEach((category) => {
+        const section = document.createElement("section");
+        section.className = "category";
+
+        const header = document.createElement("div");
+        header.className = "category-head";
+        header.innerHTML = "<div><h3>" + category.title + "</h3><p>" + category.description + "</p></div>";
+        section.appendChild(header);
+
+        const list = document.createElement("div");
+        list.className = "item-list";
+
+        category.items.forEach((item) => {
+          const isDone = Boolean(state[item.id]);
+          const shouldHide =
+            (filterMode === "done" && !isDone) ||
+            (filterMode === "pending" && isDone);
+
+          const article = document.createElement("article");
+          article.className = "item" + (isDone ? " done" : "") + (shouldHide ? " hidden" : "");
+
+          const badgeClass = item.required ? "required" : "optional";
+          const badgeText = item.required ? "必买" : "推荐";
+          const searchUrl = buildSearchLink(item.keyword);
+
+          article.innerHTML = ""
+            + '<div class="item-top">'
+            + '  <input type="checkbox" id="' + item.id + '" ' + (isDone ? "checked" : "") + '>'
+            + '  <div class="item-main">'
+            + '    <div class="item-title">'
+            + '      <strong>' + item.name + '</strong>'
+            + '      <span class="badge ' + badgeClass + '">' + badgeText + '</span>'
+            + '    </div>'
+            + '    <div class="item-meta">'
+            + '      <span>型号：' + item.model + '</span>'
+            + '      <span>数量：' + item.quantity + '</span>'
+            + '      <span>参考价：' + item.price + '</span>'
+            + '    </div>'
+            + '    <p class="item-note">' + item.note + '</p>'
+            + '    <a class="search-link" href="' + searchUrl + '" target="_blank" rel="noreferrer">去搜索购买</a>'
+            + '  </div>'
+            + '</div>';
+
+          const checkbox = article.querySelector("input[type='checkbox']");
+          checkbox.addEventListener("change", (event) => {
+            state[item.id] = event.target.checked;
+            saveState();
+            updateStats();
+            render();
+          });
+
+          list.appendChild(article);
+        });
+
+        section.appendChild(list);
+        root.appendChild(section);
+      });
+
+      updateStats();
+      syncFilterButtons();
+    }
+
+    function getAllItems() {
+      return categories.flatMap((category) => category.items);
+    }
+
+    function updateStats() {
+      const items = getAllItems();
+      const total = items.length;
+      const checked = items.filter((item) => Boolean(state[item.id])).length;
+      const required = items.filter((item) => item.required).length;
+      const optional = items.filter((item) => !item.required).length;
+      const percent = total === 0 ? 0 : Math.round((checked / total) * 100);
+
+      checkedCountNode.textContent = String(checked);
+      totalCountNode.textContent = String(total);
+      requiredCountNode.textContent = String(required);
+      optionalCountNode.textContent = String(optional);
+      progressBar.style.width = percent + "%";
+      progressText.textContent = percent + "% 已完成";
+    }
+
+    function syncFilterButtons() {
+      filterButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.filter === filterMode);
+      });
+    }
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        filterMode = button.dataset.filter;
+        render();
+      });
+    });
+
+    checkRequiredButton.addEventListener("click", () => {
+      getAllItems().forEach((item) => {
+        if (item.required) {
+          state[item.id] = true;
+        }
+      });
+      saveState();
+      render();
+    });
+
+    resetAllButton.addEventListener("click", () => {
+      const confirmed = window.confirm("确定要清空所有勾选状态吗？");
+      if (!confirmed) {
+        return;
+      }
+      state = {};
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
